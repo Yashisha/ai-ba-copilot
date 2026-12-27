@@ -1,0 +1,157 @@
+{
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "title": "The client services team needs a portal so clients can book a service \u2026",
+      "user_story": "As a user, I want the client services team needs a portal so clients can book a service \u2026, so that the business outcome is achieved efficiently.",
+      "acceptance_criteria": [
+        "Given the feature is available, when the user completes the task, then the outcome is recorded correctly.",
+        "Given invalid or incomplete information, when the user submits, then a clear validation message is shown.",
+        "Given the task is completed, when stakeholders review reporting, then the record is visible and traceable."
+      ],
+      "priority": "Should have",
+      "source_quote": "The client services team needs a portal so clients can book a service online without calling the office.",
+      "risks": []
+    },
+    {
+      "id": "REQ-002",
+      "title": "Send a confirmation email after booking",
+      "user_story": "As a user, I want send a confirmation email after booking, so that the business outcome is achieved efficiently.",
+      "acceptance_criteria": [
+        "Given the feature is available, when the user completes the task, then the outcome is recorded correctly.",
+        "Given invalid or incomplete information, when the user submits, then a clear validation message is shown.",
+        "Given the task is completed, when stakeholders review reporting, then the record is visible and traceable."
+      ],
+      "priority": "Must have",
+      "source_quote": "The system must send a confirmation email after booking.",
+      "risks": []
+    },
+    {
+      "id": "REQ-003",
+      "title": "Be able to see bookings in queues by service type",
+      "user_story": "As a user, I want be able to see bookings in queues by service type, so that the business outcome is achieved efficiently.",
+      "acceptance_criteria": [
+        "Given the feature is available, when the user completes the task, then the outcome is recorded correctly.",
+        "Given invalid or incomplete information, when the user submits, then a clear validation message is shown.",
+        "Given the task is completed, when stakeholders review reporting, then the record is visible and traceable."
+      ],
+      "priority": "Should have",
+      "source_quote": "Staff should be able to see bookings in queues by service type.",
+      "risks": []
+    },
+    {
+      "id": "REQ-004",
+      "title": "Managers need a dashboard showing booking volumes and wait times",
+      "user_story": "As a user, I want managers need a dashboard showing booking volumes and wait times, so that the business outcome is achieved efficiently.",
+      "acceptance_criteria": [
+        "Given the feature is available, when the user completes the task, then the outcome is recorded correctly.",
+        "Given invalid or incomplete information, when the user submits, then a clear validation message is shown.",
+        "Given the task is completed, when stakeholders review reporting, then the record is visible and traceable."
+      ],
+      "priority": "Should have",
+      "source_quote": "Managers need a dashboard showing booking volumes and wait times.",
+      "risks": [
+        "Reporting definitions must be agreed with stakeholders"
+      ]
+    },
+    {
+      "id": "REQ-005",
+      "title": "Client personal data and consent must be handled carefully",
+      "user_story": "As a user, I want client personal data and consent must be handled carefully, so that the business outcome is achieved efficiently.",
+      "acceptance_criteria": [
+        "Given the feature is available, when the user completes the task, then the outcome is recorded correctly.",
+        "Given invalid or incomplete information, when the user submits, then a clear validation message is shown.",
+        "Given the task is completed, when stakeholders review reporting, then the record is visible and traceable."
+      ],
+      "priority": "Must have",
+      "source_quote": "Client personal data and consent must be handled carefully.",
+      "risks": [
+        "Privacy/consent review needed"
+      ]
+    },
+    {
+      "id": "REQ-006",
+      "title": "Existing client records need to be migrated from spreadsheets",
+      "user_story": "As a user, I want existing client records need to be migrated from spreadsheets, so that the business outcome is achieved efficiently.",
+      "acceptance_criteria": [
+        "Given the feature is available, when the user completes the task, then the outcome is recorded correctly.",
+        "Given invalid or incomplete information, when the user submits, then a clear validation message is shown.",
+        "Given the task is completed, when stakeholders review reporting, then the record is visible and traceable."
+      ],
+      "priority": "Should have",
+      "source_quote": "Existing client records need to be migrated from spreadsheets.",
+      "risks": [
+        "Data migration and validation risk"
+      ]
+    },
+    {
+      "id": "REQ-007",
+      "title": "Access permissions should limit who can see client information",
+      "user_story": "As a user, I want access permissions should limit who can see client information, so that the business outcome is achieved efficiently.",
+      "acceptance_criteria": [
+        "Given the feature is available, when the user completes the task, then the outcome is recorded correctly.",
+        "Given invalid or incomplete information, when the user submits, then a clear validation message is shown.",
+        "Given the task is completed, when stakeholders review reporting, then the record is visible and traceable."
+      ],
+      "priority": "Should have",
+      "source_quote": "Access permissions should limit who can see client information.",
+      "risks": [
+        "Access control / permission design needed"
+      ]
+    }
+  ],
+  "gaps_and_questions": [
+    "Training, handover and adoption support not mentioned."
+  ],
+  "rtm": [
+    {
+      "requirement_id": "REQ-001",
+      "title": "The client services team needs a portal so clients can book a service \u2026",
+      "priority": "Should have",
+      "test_case": "TC-001: Verify the client services team needs a portal so clients can book a service \u2026",
+      "status": "Not tested"
+    },
+    {
+      "requirement_id": "REQ-002",
+      "title": "Send a confirmation email after booking",
+      "priority": "Must have",
+      "test_case": "TC-002: Verify send a confirmation email after booking",
+      "status": "Not tested"
+    },
+    {
+      "requirement_id": "REQ-003",
+      "title": "Be able to see bookings in queues by service type",
+      "priority": "Should have",
+      "test_case": "TC-003: Verify be able to see bookings in queues by service type",
+      "status": "Not tested"
+    },
+    {
+      "requirement_id": "REQ-004",
+      "title": "Managers need a dashboard showing booking volumes and wait times",
+      "priority": "Should have",
+      "test_case": "TC-004: Verify managers need a dashboard showing booking volumes and wait times",
+      "status": "Not tested"
+    },
+    {
+      "requirement_id": "REQ-005",
+      "title": "Client personal data and consent must be handled carefully",
+      "priority": "Must have",
+      "test_case": "TC-005: Verify client personal data and consent must be handled carefully",
+      "status": "Not tested"
+    },
+    {
+      "requirement_id": "REQ-006",
+      "title": "Existing client records need to be migrated from spreadsheets",
+      "priority": "Should have",
+      "test_case": "TC-006: Verify existing client records need to be migrated from spreadsheets",
+      "status": "Not tested"
+    },
+    {
+      "requirement_id": "REQ-007",
+      "title": "Access permissions should limit who can see client information",
+      "priority": "Should have",
+      "test_case": "TC-007: Verify access permissions should limit who can see client information",
+      "status": "Not tested"
+    }
+  ]
+}
