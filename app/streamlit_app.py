@@ -1,6 +1,6 @@
 import streamlit as st, pandas as pd
 from copilot import analyse_v2
-st.set_page_config(page_title="AI BA Copilot", layout="wide")
+st.set_page_config(page_title="AI BA Copilot", page_icon="💬", layout="wide")
 st.title("🤖 AI Business Analyst Copilot")
 st.caption("Stakeholder notes → requirements, RTM, UAT, ambiguity/conflict scan, gap radar, readiness score and Jira export.")
 notes = st.text_area("Paste stakeholder meeting notes", height=220)
