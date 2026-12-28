@@ -83,3 +83,55 @@ def analyse(notes: str):
 if __name__ == "__main__":
     import sys
     print(json.dumps(analyse(open(sys.argv[1]).read()), indent=2))
+
+# --- v2 unique differentiators (not generic AI chat) ---
+AMBIGUOUS = ["soon","fast","easy","user-friendly","etc","some","many","appropriate","as needed","quickly","simple","better","improve"]
+CONFLICT_PAIRS = [("online only","phone"),("automatic","manual approval"),("real-time","daily batch"),("all users","admin only"),("no login","secure login")]
+GAP_RADAR = {
+ "Privacy & consent": r"privacy|consent|personal data",
+ "Access & roles": r"access|permission|role|admin",
+ "Data migration": r"migrat|legacy|existing records|historical",
+ "Reporting & success measures": r"report|dashboard|kpi|success|measure",
+ "Training & adoption": r"train|handover|adoption|support",
+ "Accessibility": r"accessib|wcag|screen reader|disability",
+ "Audit & compliance": r"audit|compliance|retention|evidence",
+ "Integration": r"integrat|api|sync|import|export",
+}
+def ambiguity_scan(notes):
+    return [{"term":w,"question":f"What does '{w}' mean measurably? Ask stakeholders to define it with a number or example."}
+            for w in AMBIGUOUS if re.search(rf"\b{re.escape(w)}\b", notes, re.I)]
+def conflict_scan(notes):
+    low=notes.lower(); out=[]
+    for a,b in CONFLICT_PAIRS:
+        if a in low and b in low:
+            out.append({"conflict":f"'{a}' vs '{b}'","question":"Stakeholders may be asking for opposite behaviours — confirm which rule wins and when."})
+    return out
+def gap_radar(notes):
+    return {k: ("Covered" if re.search(p,notes,re.I) else "Missing — ask stakeholders") for k,p in GAP_RADAR.items()}
+def readiness_score(notes, result):
+    radar=gap_radar(notes); covered=sum(1 for v in radar.values() if v=="Covered")
+    score=int(covered/len(radar)*60 + min(len(result["requirements"]),10)/10*25 + (15 if not ambiguity_scan(notes) else 5))
+    return {"score":min(score,100),"verdict":"Ready for estimation" if score>=75 else "Needs stakeholder clarification" if score>=45 else "Not ready — high rework risk"}
+def jira_csv(result):
+    lines=["Summary,Issue Type,Priority,Description,Acceptance Criteria"]
+    for r in result["requirements"]:
+        desc=r["user_story"].replace('"','""'); ac=" | ".join(r["acceptance_criteria"]).replace('"','""')
+        lines.append(f'"{r["id"]}: {r["title"]}","Story","{r["priority"]}","{desc}","{ac}"')
+    return "\n".join(lines)
+def local_rag_search(query, documents):
+    """Free offline RAG-style retrieval: rank document chunks by keyword overlap, return evidence with source."""
+    q=set(re.findall(r"[a-z0-9]+",query.lower())); scored=[]
+    for name,text in documents.items():
+        for chunk in split_sentences(text):
+            words=set(re.findall(r"[a-z0-9]+",chunk.lower())); score=len(q & words)
+            if score: scored.append({"source":name,"evidence":chunk,"score":score})
+    return sorted(scored,key=lambda x:-x["score"])[:5]
+def analyse_v2(notes, documents=None):
+    result=analyse_offline(notes)
+    result["ambiguity_scan"]=ambiguity_scan(notes)
+    result["conflict_scan"]=conflict_scan(notes)
+    result["gap_radar"]=gap_radar(notes)
+    result["readiness"]=readiness_score(notes,result)
+    result["jira_csv"]=jira_csv(result)
+    if documents: result["rag_evidence"]=local_rag_search(notes,documents)
+    return result
