@@ -1,3 +1,5 @@
+![AI BA Copilot icon](icon.png)
+
 # AI Business Analyst Copilot
 
 **Stakeholder notes in. BA artefacts out.**
