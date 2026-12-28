@@ -37,3 +37,12 @@ CLI demo: `python3 app/copilot.py examples/sample_notes.txt`
 
 ## Skills demonstrated
 Business analysis · requirements elicitation · user stories · acceptance criteria · RTM · UAT · gap/risk analysis · Python · LLM integration · prompt engineering · Streamlit deployment
+
+## v2 differentiators
+Unlike generic AI chat, AI BA Copilot adds BA-specific quality checks:
+- **Readiness score** — is this ready for estimation, or high rework risk?
+- **Gap Radar** — privacy, access, migration, reporting, training, accessibility, audit, integration
+- **Ambiguity scan** — flags vague words like "fast", "easy", "soon" and turns them into stakeholder questions
+- **Conflict scan** — detects opposite requirements (e.g. online only vs phone booking)
+- **Local RAG evidence** — retrieves relevant past project decisions with source, offline and free
+- **Jira CSV export** — import-ready stories with acceptance criteria
