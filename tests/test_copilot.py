@@ -13,3 +13,13 @@ def test_v2_unique_features():
     assert "Accessibility" in r["gap_radar"] and 0 <= r["readiness"]["score"] <= 100
     assert "Summary,Issue Type" in r["jira_csv"]
     assert local_rag_search("user access decision", {"past.txt":"The team decided user access requires admin approval for all staff accounts."})
+
+def test_extracts_word_and_text_documents():
+    import io
+    from docx import Document
+    from documents import extract_text
+    buf = io.BytesIO(); doc = Document()
+    doc.add_paragraph("Users must be able to book a service online.")
+    doc.save(buf)
+    assert "book a service" in extract_text("notes.docx", buf.getvalue())
+    assert extract_text("notes.txt", b"Staff need a dashboard.") == "Staff need a dashboard."
