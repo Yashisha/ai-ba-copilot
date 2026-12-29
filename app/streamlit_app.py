@@ -1,12 +1,25 @@
 import streamlit as st, pandas as pd
 from copilot import analyse_v2
+from documents import extract_text
 st.set_page_config(page_title="AI BA Copilot", page_icon="💬", layout="wide")
 st.title("🤖 AI Business Analyst Copilot")
 st.caption("Stakeholder notes → requirements, RTM, UAT, ambiguity/conflict scan, gap radar, readiness score and Jira export.")
-notes = st.text_area("Paste stakeholder meeting notes", height=220)
+uploaded = st.file_uploader("Upload stakeholder notes (PDF, Word, text)", type=["pdf","docx","txt","md"])
+notes = st.text_area("…or paste stakeholder meeting notes", height=220)
+if uploaded:
+    try:
+        notes = extract_text(uploaded.name, uploaded.getvalue())
+        st.success(f"Read {len(notes.split())} words from {uploaded.name}")
+        with st.expander("Preview extracted text"): st.write(notes[:4000])
+    except Exception as e: st.error(str(e))
+past_files = st.file_uploader("Optional: past project documents for RAG evidence", type=["pdf","docx","txt","md"], accept_multiple_files=True)
 past = st.text_area("Optional: paste past project document text for RAG evidence", height=120)
+past_docs = {"past_project.txt": past} if past.strip() else {}
+for f in past_files or []:
+    try: past_docs[f.name] = extract_text(f.name, f.getvalue())
+    except Exception as e: st.warning(f"{f.name}: {e}")
 if st.button("Generate BA artefacts", type="primary") and notes.strip():
-    result = analyse_v2(notes, {"past_project.txt": past} if past.strip() else None)
+    result = analyse_v2(notes, past_docs or None)
     st.metric("Requirements readiness", f"{result['readiness']['score']}/100", result['readiness']['verdict'])
     st.subheader(f"Requirements ({len(result['requirements'])})")
     for r in result["requirements"]:

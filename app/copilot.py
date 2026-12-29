@@ -34,17 +34,26 @@ def risks_of(s):
     return [label for pat, label in RISK_PATTERNS if re.search(pat, s, re.I)]
 
 def title_of(s):
-    s = re.sub(r"^(the system|users?|the team|we|staff|clients?)\s+(needs?|wants?|must|should|require[sd]?)\s+(to\s+)?", "", s, flags=re.I)
+    s = re.sub(r"^(the system|users?|the team|we|staff|clients?|admins?|managers?|customers?|stakeholders?)\s+(needs?|wants?|must|should|require[sd]?)\s+(to\s+)?", "", s, flags=re.I)
     s = s.strip(" .")
     return (s[:70] + "…") if len(s) > 70 else s.capitalize()
 
+def actor_of(s):
+    m=re.search(r"\b(admin|manager|staff|client|customer|stakeholder|team member|user)s?\b",s,re.I)
+    return m.group(1).lower() if m else "user"
+
 def analyse_offline(notes: str):
-    reqs = []
-    for i, s in enumerate([x for x in split_sentences(notes) if is_requirement(x)], 1):
+    reqs = []; seen=set()
+    sentences=[]
+    for x in split_sentences(notes):
+        key=re.sub(r"\W+"," ",x.lower()).strip()
+        if is_requirement(x) and key not in seen:
+            seen.add(key); sentences.append(x)
+    for i, s in enumerate(sentences, 1):
         title = title_of(s)
         reqs.append(Requirement(
             id=f"REQ-{i:03d}", title=title,
-            user_story=f"As a user, I want {title[0].lower()+title[1:]}, so that the business outcome is achieved efficiently.",
+            user_story=f"As {'an' if actor_of(s)[0] in 'aeiou' else 'a'} {actor_of(s)}, I want {title[0].lower()+title[1:]}, so that the business outcome is achieved efficiently.",
             acceptance_criteria=[
                 f"Given the feature is available, when the user completes the task, then the outcome is recorded correctly.",
                 "Given invalid or incomplete information, when the user submits, then a clear validation message is shown.",
