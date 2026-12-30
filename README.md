@@ -48,3 +48,7 @@ Unlike generic AI chat, AI BA Copilot adds BA-specific quality checks:
 - **Conflict scan** — detects opposite requirements (e.g. online only vs phone booking)
 - **Local RAG evidence** — retrieves relevant past project decisions with source, offline and free
 - **Jira CSV export** — import-ready stories with acceptance criteria
+
+## Day 4
+- **Meaning-based RAG** — past-document search now matches meaning, not just exact words ("booking" finds "appointment", "client" finds "customer"), still offline and free
+- **Word + PDF export** — download the full BA artefacts report (requirements, RTM, Gap Radar, scans, evidence) as .docx or .pdf, alongside the Jira CSV
