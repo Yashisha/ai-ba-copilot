@@ -23,3 +23,15 @@ def test_extracts_word_and_text_documents():
     doc.save(buf)
     assert "book a service" in extract_text("notes.docx", buf.getvalue())
     assert extract_text("notes.txt", b"Staff need a dashboard.") == "Staff need a dashboard."
+
+def test_day4_meaning_rag_and_exports():
+    # "booking" should find "appointment" even with no shared keyword
+    hits = local_rag_search("clients need online booking with a reminder",
+        {"past.txt": "Customers receive an SMS alert before every appointment at the clinic. "
+                     "The finance team reconciles invoices at month end for billing."})
+    assert hits and "appointment" in hits[0]["evidence"]
+    from exports import word_report_bytes, pdf_report_bytes
+    r = analyse_v2("Admin must approve client access and privacy consent before migration.")
+    assert word_report_bytes(r)[:2] == b"PK"  # .docx is a zip
+    pdf = pdf_report_bytes(r)
+    assert pdf.startswith(b"%PDF") and b"REQ-001" in pdf
