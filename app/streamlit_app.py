@@ -1,6 +1,7 @@
 import streamlit as st, pandas as pd
 from copilot import analyse_v2
 from documents import extract_text
+from exports import word_report_bytes, pdf_report_bytes
 st.set_page_config(page_title="AI BA Copilot", page_icon="💬", layout="wide")
 st.title("🤖 AI Business Analyst Copilot")
 st.caption("Stakeholder notes → requirements, RTM, UAT, ambiguity/conflict scan, gap radar, readiness score and Jira export.")
@@ -34,5 +35,11 @@ if st.button("Generate BA artefacts", type="primary") and notes.strip():
     for c in result["conflict_scan"]: st.write("🔀", c["conflict"], "—", c["question"])
     if result.get("rag_evidence"):
         st.subheader("RAG evidence from past documents")
-        for e in result["rag_evidence"]: st.write(f"**{e['source']}**: {e['evidence']}")
-    st.download_button("Download Jira CSV", result["jira_csv"], "jira_import.csv", "text/csv")
+        for e in result["rag_evidence"]:
+            st.write(f"**{e['source']}**: {e['evidence']}")
+    st.subheader("Export")
+    col1, col2, col3 = st.columns(3)
+    col1.download_button("Download Word report", word_report_bytes(result), "ba_artefacts_report.docx",
+                         "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+    col2.download_button("Download PDF report", pdf_report_bytes(result), "ba_artefacts_report.pdf", "application/pdf")
+    col3.download_button("Download Jira CSV", result["jira_csv"], "jira_import.csv", "text/csv")

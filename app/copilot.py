@@ -127,13 +127,57 @@ def jira_csv(result):
         desc=r["user_story"].replace('"','""'); ac=" | ".join(r["acceptance_criteria"]).replace('"','""')
         lines.append(f'"{r["id"]}: {r["title"]}","Story","{r["priority"]}","{desc}","{ac}"')
     return "\n".join(lines)
+# Day 4: meaning-based local RAG. TF-IDF cosine over stemmed terms plus a
+# BA synonym map, so "booking" also finds "appointment" and "client" finds
+# "customer" — still offline, free and with no API key.
+import math
+from collections import Counter
+STOPWORDS=set("the a an and or to of for in on with is are be will should must can users user system team that this from as at by it their they we our".split())
+SYNONYMS=[{"booking","appointment","reservation","schedule","scheduling"},
+ {"client","customer","participant","member"},
+ {"staff","employee","worker","officer"},
+ {"approval","approve","authorise","authorize","signoff"},
+ {"privacy","consent","confidential","personal"},
+ {"dashboard","report","reporting","kpi","metrics"},
+ {"access","permission","login","role","authorisation"},
+ {"payment","invoice","billing","fee"},
+ {"training","onboarding","handover","adoption"},
+ {"migration","legacy","import","transfer"},
+ {"notification","alert","reminder","email","sms"},
+ {"document","file","upload","attachment"}]
+def _stem(w):
+    for suf in ("ing","edly","edly","ed","es","s"):
+        if len(w)>4 and w.endswith(suf): return w[:-len(suf)]
+    return w
+def _terms(text):
+    return [_stem(w) for w in re.findall(r"[a-z0-9]+",text.lower()) if w not in STOPWORDS and len(w)>2]
+def _expand(terms):
+    out=Counter(terms)
+    termset=set(terms)
+    for group in SYNONYMS:
+        stems={_stem(g) for g in group}
+        if termset & stems:
+            for s in stems-termset: out[s]+=0.6
+    return out
 def local_rag_search(query, documents):
-    """Free offline RAG-style retrieval: rank document chunks by keyword overlap, return evidence with source."""
-    q=set(re.findall(r"[a-z0-9]+",query.lower())); scored=[]
-    for name,text in documents.items():
-        for chunk in split_sentences(text):
-            words=set(re.findall(r"[a-z0-9]+",chunk.lower())); score=len(q & words)
-            if score: scored.append({"source":name,"evidence":chunk,"score":score})
+    """Rank past-document chunks by meaning (TF-IDF + synonyms), with source."""
+    chunks=[(name,chunk) for name,text in documents.items() for chunk in split_sentences(text)]
+    if not chunks: return []
+    chunk_terms=[_terms(c) for _,c in chunks]
+    df=Counter()
+    for terms in chunk_terms: df.update(set(terms))
+    n=len(chunks)
+    def vector(counter):
+        return {t:(1+math.log(c))*math.log(1+n/(1+df.get(t,0))) for t,c in counter.items()}
+    qv=vector(_expand(_terms(query)))
+    qnorm=math.sqrt(sum(v*v for v in qv.values())) or 1
+    scored=[]
+    for (name,chunk),terms in zip(chunks,chunk_terms):
+        cv=vector(Counter(terms)); cnorm=math.sqrt(sum(v*v for v in cv.values())) or 1
+        score=sum(qv[t]*cv.get(t,0) for t in qv)/(qnorm*cnorm)
+        if score>0.05:
+            matched=sorted(set(qv) & set(cv))
+            scored.append({"source":name,"evidence":chunk,"score":round(score,3),"matched_terms":matched})
     return sorted(scored,key=lambda x:-x["score"])[:5]
 def analyse_v2(notes, documents=None):
     result=analyse_offline(notes)
